@@ -458,6 +458,18 @@ class LatexPrinter(Printer):
         perm, var = expr.args
         return r"\sigma_{%s}(%s)" % (self._print(perm), self._print(var))
 
+    def _print_FreeGroupElement(self, expr):
+        if expr.is_identity:
+            return r"\epsilon"
+        terms = []
+        for symbol, exp in expr.array_form:
+            sym_latex = self._print(symbol)
+            if exp == 1:
+                terms.append(sym_latex)
+            else:
+                terms.append(r"%s^{%d}" % (sym_latex, exp))
+        return " ".join(terms)
+
     def _print_Float(self, expr):
         # Based off of that in StrPrinter
         dps = prec_to_dps(expr._prec)

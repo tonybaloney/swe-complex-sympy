@@ -342,6 +342,18 @@ def test_latex_permutation():
             r"\begin{pmatrix} 0 & 1 & 2 & 3 \\ 1 & 0 & 3 & 2 \end{pmatrix}"
         Permutation.print_cyclic = old_print_cyclic
 
+
+def test_latex_FreeGroupElement():
+    from sympy.combinatorics.free_groups import free_group
+    F, x, y = free_group("x, y")
+    assert latex(x) == "x"
+    assert latex(x**2) == r"x^{2}"
+    assert latex(x**-1) == r"x^{-1}"
+    assert latex(x*y**3*x) == r"x y^{3} x"
+    assert latex(x**-1*y**-2) == r"x^{-1} y^{-2}"
+    assert latex(x*x**-1) == r"\epsilon"
+
+
 def test_latex_Float():
     assert latex(Float(1.0e100)) == r"1.0 \cdot 10^{100}"
     assert latex(Float(1.0e-100)) == r"1.0 \cdot 10^{-100}"
