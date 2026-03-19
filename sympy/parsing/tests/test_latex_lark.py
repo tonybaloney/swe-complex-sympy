@@ -185,6 +185,8 @@ UNEVALUATED_SIMPLE_EXPRESSION_PAIRS = [
     (r"a + b", a + b),
     (r"a + b - a", _Add(a + b, -a)),
     (r"(x + y) z", _Mul(_Add(x, y), z)),
+    (r"[x + y] z", _Mul(_Add(x, y), z)),
+    (r"\{x + y\} z", _Mul(_Add(x, y), z)),
     (r"a'b+ab'", _Add(_Mul(Symbol("a'"), b), _Mul(a, Symbol("b'"))))
 ]
 
@@ -204,6 +206,8 @@ EVALUATED_SIMPLE_EXPRESSION_PAIRS = [
     (r"a + b", a + b),
     (r"a + b - a", b),
     (r"(x + y) z", (x + y) * z),
+    (r"[x + y] z", (x + y) * z),
+    (r"\{x + y\} z", (x + y) * z),
 ]
 
 UNEVALUATED_FRACTION_EXPRESSION_PAIRS = [
