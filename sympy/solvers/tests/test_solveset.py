@@ -2091,6 +2091,17 @@ def test_nonlinsolve_issue_25182():
         -1.0*b1*(ca - 1)*(ca + 1)/a1 - 1.0*ca*sqrt(a1**2 + b1**2*ca**2 - b1**2)/a1))
 
 
+def test_nonlinsolve_issue_28985():
+    # nonlinsolve should not crash with TypeError when using sign functions
+    x, y = symbols('x y')
+    result = nonlinsolve([sign(x) - 1, x*y - 4], [x, y])
+    # sign(x) = 1 means x > 0, so x in Interval.open(0, oo)
+    # x*y = 4 means y = 4/x
+    assert isinstance(result, FiniteSet)
+    sol = list(result)[0]
+    assert isinstance(sol[0], Intersection)
+
+
 def test_issue_14642():
     x = Symbol('x')
     n1 = 0.5*x**3+x**2+0.5+I #add I in the Polynomials

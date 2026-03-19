@@ -3617,6 +3617,15 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                         else:
                             soln = soln.base_set
 
+                    if soln is not S.EmptySet and not soln.is_iterable:
+                        # soln is a continuous set (e.g. Interval) that
+                        # cannot be used for substitution into other
+                        # equations. Store it as an intersection constraint.
+                        intersections[sym] = soln
+                        soln = S.EmptySet
+                        not_solvable = True
+                        total_conditionst += 1
+
                     if soln is not S.EmptySet:
                         soln, soln_imageset = _extract_main_soln(
                             sym, soln, soln_imageset)
