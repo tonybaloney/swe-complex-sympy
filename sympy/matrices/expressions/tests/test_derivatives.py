@@ -150,6 +150,25 @@ def test_issue_28708():
     assert expr.diff(X) == - X.T.inv()/Determinant(X)
 
 
+def test_determinant_in_non_matrix_expressions():
+    # Determinant used in scalar multiplication:
+    dX = Determinant(X)
+    expr = k*dX
+    assert expr.diff(X) == k*Determinant(X)*X.T.inv()
+
+    # Inverse of determinant:
+    expr = 1/dX
+    assert expr.diff(X) == -X.T.inv()/Determinant(X)
+
+    # Scalar divided by determinant:
+    expr = k/dX
+    assert expr.diff(X) == -k*X.T.inv()/Determinant(X)
+
+    # Power of determinant:
+    expr = dX**2
+    assert expr.diff(X) == 2*Determinant(X)**2*X.T.inv()
+
+
 def test_matrix_derivative_with_inverse():
 
     # Cookbook example 61:

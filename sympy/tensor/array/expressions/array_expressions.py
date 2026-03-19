@@ -214,6 +214,11 @@ class _CodegenArrayAbstract(Expr):
 
     is_Atom = True
 
+    def _eval_is_commutative(self):
+        # Rank-0 (scalar) array expressions are always commutative.
+        if self.shape == ():
+            return True
+
     @property
     def subranks(self):
         """
@@ -1017,6 +1022,9 @@ class ArrayElementwiseApplyFunc(_CodegenArrayAbstract):
         return expr.applyfunc(self.function)
 
     def _canonicalize(self):
+        # Evaluate scalar (rank-0) elementwise functions to plain scalars:
+        if self.shape == () and not hasattr(self.expr, "shape"):
+            return self.function(self.expr)
         return self
 
 
