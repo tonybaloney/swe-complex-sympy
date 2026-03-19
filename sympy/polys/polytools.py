@@ -4939,11 +4939,22 @@ def degree(f, gen=0):
         isNum = f.is_Number
         if not isNum:
             if gen_is_Num:
-                p, _ = poly_from_expr(f)
+                if f.is_polynomial():
+                    p, _ = poly_from_expr(f)
+                else:
+                    raise TypeError(filldedent('''
+                     A symbolic generator of interest is required for a
+                     non-polynomial expression like func = %s.
+                    ''' % f))
             else:
                 p, _ = poly_from_expr(f, gen)
 
     if isNum:
+        if not f.is_Poly and gen_is_Num and not f.is_Integer and f != S.One:
+            raise TypeError(filldedent('''
+             A symbolic generator of interest is required for a
+             non-polynomial expression like func = %s.
+            ''' % f))
         return S.Zero if f else S.NegativeInfinity
 
     if not gen_is_Num:

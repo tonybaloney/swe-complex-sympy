@@ -1336,6 +1336,11 @@ def test_Poly_degree():
 
     assert degree(pi) == 1
 
+    raises(TypeError, lambda: degree(E + pi**2, 0))
+    raises(TypeError, lambda: degree(E + pi**2, 1))
+    raises(TypeError, lambda: degree(sqrt(x) + x**2))
+    raises(TypeError, lambda: degree(sqrt(x) + x**2, 1))
+
     raises(TypeError, lambda: degree(y**2 + x**3))
     raises(TypeError, lambda: degree(y**2 + x**3, 1))
     raises(PolynomialError, lambda: degree(x, 1.1))
