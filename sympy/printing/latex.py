@@ -2785,6 +2785,14 @@ class LatexPrinter(Printer):
         latex_result += "\\end{array}\n"
         return latex_result
 
+    def _print_FreeGroupElement(self, elm):
+        if elm.is_identity:
+            return r"\epsilon"
+        return " ".join(
+            self._print(s) if e == 1
+            else "{%s}^{%s}" % (self._print(s), self._print(e))
+            for s, e in elm.array_form)
+
     def _print_FreeModule(self, M):
         return '{{{}}}^{{{}}}'.format(self._print(M.ring), self._print(M.rank))
 
