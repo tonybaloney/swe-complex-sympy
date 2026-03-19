@@ -2399,6 +2399,13 @@ def test_nonlinsolve_conditionset():
     assert nonlinsolve([f1, f2], [x, y]) == soln
 
 
+def test_nonlinsolve_sign():
+    # nonlinsolve should not crash with TypeError when equations
+    # involve sign() which produces Interval solutions (issue #28985)
+    assert nonlinsolve([sign(x) - 1, x*y - 4], [x, y]) is not None
+    assert nonlinsolve([sign(x) - 1, x - y], [x, y]) is not None
+
+
 def test_substitution_basic():
     assert substitution([], [x, y]) == S.EmptySet
     assert substitution([], []) == S.EmptySet

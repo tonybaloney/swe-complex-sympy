@@ -3618,6 +3618,8 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                             soln = soln.base_set
 
                     if soln is not S.EmptySet:
+                        if not isinstance(soln, (FiniteSet, ImageSet, Union)):
+                            continue
                         soln, soln_imageset = _extract_main_soln(
                             sym, soln, soln_imageset)
 
