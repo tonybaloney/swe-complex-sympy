@@ -4952,12 +4952,19 @@ def degree(f, gen=0):
             p, _ = poly_from_expr(f.as_expr())
         if gen not in p.gens:
             return S.Zero
-    elif not f.is_Poly and len(f.free_symbols) > 1:
-        raise TypeError(filldedent('''
-         A symbolic generator of interest is required for a multivariate
-         expression like func = %s, e.g. degree(func, gen = %s) instead of
-         degree(func, gen = %s).
-        ''' % (f, next(ordered(f.free_symbols)), gen)))
+    elif not f.is_Poly:
+        if len(f.free_symbols) > 1:
+            raise TypeError(filldedent('''
+             A symbolic generator of interest is required for a multivariate
+             expression like func = %s, e.g. degree(func, gen = %s) instead of
+             degree(func, gen = %s).
+            ''' % (f, next(ordered(f.free_symbols)), gen)))
+        if not f.free_symbols or f.is_polynomial() is False:
+            raise TypeError(filldedent('''
+             A symbolic generator of interest is required for a
+             non-polynomial expression like func = %s, e.g.
+             degree(func, gen = %s) instead of degree(func, gen = %s).
+            ''' % (f, p.gens[0], gen)))
     result = p.degree(gen)
     return Integer(result) if isinstance(result, int) else S.NegativeInfinity
 
