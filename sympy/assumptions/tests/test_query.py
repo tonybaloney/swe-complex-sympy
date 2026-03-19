@@ -1,6 +1,7 @@
 from sympy.abc import t, w, x, y, z, n, k, m, p, i
 from sympy.assumptions import (ask, AssumptionsContext, Q, register_handler,
         remove_handler)
+from sympy.assumptions.ask import _ask_recursive
 from sympy.assumptions.assume import assuming, global_assumptions, Predicate
 from sympy.assumptions.cnf import CNF, Literal
 from sympy.assumptions.facts import (single_fact_lookup,
@@ -2310,6 +2311,34 @@ def test_generate_known_facts_dict():
          Q.integer: ({Q.complex, Q.integer, Q.rational, Q.real}, set()),
          Q.rational: ({Q.complex, Q.rational, Q.real}, set()),
          Q.real: ({Q.complex, Q.real}, set())}
+
+
+def test_ask_does_not_call_satask_during_recursive_handler_evaluation(monkeypatch):
+    import importlib
+
+    recursive_calls = []
+    ask_module = importlib.import_module('sympy.assumptions.ask')
+    original_ask_recursive = ask_module._ask_recursive
+
+    def ask_recursive_stub(proposition, assumptions=True):
+        recursive_calls.append((proposition, assumptions))
+        return original_ask_recursive(proposition, assumptions)
+
+    monkeypatch.setattr('sympy.assumptions.handlers.common._ask_recursive', ask_recursive_stub)
+    monkeypatch.setattr(ask_module, '_ask_recursive', ask_recursive_stub)
+    monkeypatch.setattr('sympy.assumptions.satask.satask',
+        lambda proposition, assumptions=True, context=None, **kwargs:
+        proposition == (Q.positive(x) | Q.negative(x) | Q.zero(x)))
+    monkeypatch.setattr('sympy.assumptions.lra_satask.lra_satask', lambda *args, **kwargs: None)
+
+    proposition = Q.positive(x) | Q.negative(x) | Q.zero(x)
+    assumptions = Q.complex(x)
+    assert ask(proposition, assumptions) is True
+    assert recursive_calls[0] == (proposition, assumptions)
+    assert (Q.positive(x), assumptions) in recursive_calls
+    assert (Q.negative(x), assumptions) in recursive_calls
+    assert (Q.zero(x), assumptions) in recursive_calls
+    assert (proposition, assumptions) in recursive_calls
 
 
 @slow

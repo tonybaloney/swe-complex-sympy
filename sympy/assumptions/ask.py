@@ -538,10 +538,9 @@ def ask(proposition, assumptions=True, context=global_assumptions):
     if res is not None:
         return res
 
-    # direct resolution method, no logic
-    res = key(*args)._eval_ask(assumptions)
+    res = _ask_recursive(proposition, assumptions)
     if res is not None:
-        return bool(res)
+        return res
 
     # using satask (still costly)
     res = satask(proposition, assumptions=assumptions, context=context)
@@ -554,6 +553,18 @@ def ask(proposition, assumptions=True, context=global_assumptions):
         return None
 
     return res
+
+
+def _ask_recursive(proposition, assumptions=True):
+    """Evaluate the legacy recursive ask handler backend only."""
+    if isinstance(proposition, AppliedPredicate):
+        key, args = proposition.function, proposition.arguments
+    else:
+        key, args = Q.is_true, (proposition,)
+    res = key(*args)._eval_ask(assumptions)
+    if res is not None:
+        return bool(res)
+    return None
 
 
 def _ask_single_fact(key, local_facts):
