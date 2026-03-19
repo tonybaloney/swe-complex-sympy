@@ -259,6 +259,10 @@ class _CodegenArrayAbstract(Expr):
         else:
             return self._canonicalize()
 
+    def _eval_is_commutative(self):
+        if self.shape == ():
+            return True
+
 
 class ArrayTensorProduct(_CodegenArrayAbstract):
     r"""
@@ -1017,6 +1021,8 @@ class ArrayElementwiseApplyFunc(_CodegenArrayAbstract):
         return expr.applyfunc(self.function)
 
     def _canonicalize(self):
+        if self.shape == ():
+            return self.function(self.expr)
         return self
 
 

@@ -694,3 +694,27 @@ def test_matexpr_derivative_by_matrix_element():
 
     A = MatrixSymbol(a, a, a)
     assert A.diff(Y[a,a]) == ZeroMatrix(a, a)
+
+
+def test_determinant_derivative_in_scalar_expr():
+    """Test derivatives of determinant in non-matrix expressions.
+
+    See https://github.com/sympy/sympy/issues/28840
+    """
+    X = MatrixSymbol("X", 3, 3)
+    dX = Determinant(X)
+
+    # k * det(X)
+    expr = k * dX
+    result = expr.diff(X)
+    assert result == MatMul(k * Determinant(X), Inverse(X).T)
+
+    # 1 / det(X)
+    expr = 1 / dX
+    result = expr.diff(X)
+    assert result == MatMul(S.NegativeOne / Determinant(X), Inverse(X).T)
+
+    # k + det(X) (already worked before)
+    expr = k + dX
+    result = expr.diff(X)
+    assert result == MatMul(Determinant(X), Inverse(X).T)
