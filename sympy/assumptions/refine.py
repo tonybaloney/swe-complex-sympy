@@ -520,6 +520,17 @@ def refine_floor_ceiling(expr, assumptions):
     return expr
 
 
+def refine_Heaviside(expr, assumptions):
+    """Handler for the Heaviside step function."""
+    arg = expr.args[0]
+    if ask(Q.positive(arg), assumptions):
+        return S.One
+    if ask(Q.negative(arg), assumptions):
+        return S.Zero
+    if ask(Q.zero(arg), assumptions):
+        return expr.args[1]
+
+
 handlers_dict: dict[str, Callable[[Basic, Boolean | bool], Expr]] = {
     'Abs': refine_abs,
     'Pow': refine_Pow,
@@ -528,6 +539,7 @@ handlers_dict: dict[str, Callable[[Basic, Boolean | bool], Expr]] = {
     'im': refine_im,
     'arg': refine_arg,
     'sign': refine_sign,
+    'Heaviside': refine_Heaviside,
     'MatrixElement': refine_matrixelement,
     'cos': refine_sin_cos,
     'sin': refine_sin_cos,
