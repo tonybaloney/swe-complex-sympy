@@ -4910,6 +4910,10 @@ def degree(f, gen=0):
 
     The degree of 0 is negative infinity.
 
+    A TypeError is raised if ``f`` is not a ``Poly`` and no symbolic
+    generator is given for a multivariate, non-polynomial, or numeric
+    non-``Number`` expression.
+
     Examples
     ========
 
@@ -4939,6 +4943,29 @@ def degree(f, gen=0):
         isNum = f.is_Number
         if not isNum:
             if gen_is_Num:
+                if not f.free_symbols:
+                    raise TypeError(filldedent('''
+                     A symbolic generator of interest is required
+                     for a numeric expression like func = %s so
+                     the gen can be identified, e.g.
+                     degree(func, gen=pi) instead of
+                     degree(func, gen=%s).
+                    ''' % (f, gen)))
+                if not f.is_polynomial():
+                    raise TypeError(filldedent('''
+                     A symbolic generator of interest is required
+                     for a non-polynomial expression like func = %s
+                     so the gen can be identified, e.g.
+                     degree(func, gen=%s) instead of
+                     degree(func, gen=%s).
+                    ''' % (f, next(ordered(f.free_symbols)), gen)))
+                if len(f.free_symbols) > 1:
+                    raise TypeError(filldedent('''
+                     A symbolic generator of interest is required
+                     for a multivariate expression like func = %s,
+                     e.g. degree(func, gen=%s) instead of
+                     degree(func, gen=%s).
+                    ''' % (f, next(ordered(f.free_symbols)), gen)))
                 p, _ = poly_from_expr(f)
             else:
                 p, _ = poly_from_expr(f, gen)
@@ -4952,12 +4979,7 @@ def degree(f, gen=0):
             p, _ = poly_from_expr(f.as_expr())
         if gen not in p.gens:
             return S.Zero
-    elif not f.is_Poly and len(f.free_symbols) > 1:
-        raise TypeError(filldedent('''
-         A symbolic generator of interest is required for a multivariate
-         expression like func = %s, e.g. degree(func, gen = %s) instead of
-         degree(func, gen = %s).
-        ''' % (f, next(ordered(f.free_symbols)), gen)))
+
     result = p.degree(gen)
     return Integer(result) if isinstance(result, int) else S.NegativeInfinity
 

@@ -62,7 +62,7 @@ from sympy.core.containers import Tuple
 from sympy.core.expr import Expr
 from sympy.core.function import (Derivative, diff, expand)
 from sympy.core.mul import _keep_coeff, Mul
-from sympy.core.numbers import (Float, I, Integer, Rational, oo, pi)
+from sympy.core.numbers import (E, Float, I, Integer, Rational, oo, pi)
 from sympy.core.power import Pow
 from sympy.core.relational import Eq
 from sympy.core.singleton import S
@@ -1334,7 +1334,11 @@ def test_Poly_degree():
     assert degree(x*y**2, y) == 2
     assert degree(x*y**2, z) == 0
 
-    assert degree(pi) == 1
+    raises(TypeError, lambda: degree(pi))
+    raises(TypeError, lambda: degree(E + pi**2, 0))
+    raises(TypeError, lambda: degree(E + pi**2, 1))
+    raises(TypeError, lambda: degree(sqrt(x) + x**2))
+    raises(TypeError, lambda: degree(sqrt(x) + x**2, 1))
 
     raises(TypeError, lambda: degree(y**2 + x**3))
     raises(TypeError, lambda: degree(y**2 + x**3, 1))
