@@ -877,3 +877,11 @@ def test_latex_cases_environment_error():
     latex_string = r"\begin{cases} x=1 \\ y=2 \end{cases}"
     with raises(LaTeXParsingError, match="The 'cases' environment is not currently supported"):
         parse_latex(latex_string)
+
+
+def test_square_bracket_and_curly_literal_parentheses():
+    with evaluate(False):
+        assert parse_latex_lark(r"[x+y]z") == _Mul(x + y, z)
+        assert parse_latex_lark(r"\{x+y\}z") == _Mul(x + y, z)
+        assert parse_latex_lark(r"[x+y][z]") == _Mul(x + y, z)
+        assert parse_latex_lark(r"\{x+y\}\{z\}") == _Mul(x + y, z)
