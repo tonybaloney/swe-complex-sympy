@@ -668,3 +668,23 @@ def test_issue_25165():
     e1 = (1/sqrt(( - x + 1)**2 + (x - 0.23)**4)).series(x, 0, 2)
     e2 = 0.998603724830355 + 1.02004923189934*x + O(x**2)
     assert all_close(e1, e2)
+
+
+def test_issue_28956():
+    from sympy.concrete.summations import Sum
+    # Pow.as_real_imag should return (nan, nan) when the base is known
+    # to be zero and the exponent is a negative integer, consistent with
+    # Pow(0, -1).as_real_imag() == (nan, nan).
+    p = Symbol('p')
+    z = Symbol('z')
+    zero_sum = Sum(1, (z, 3, 2))
+    assert zero_sum.is_zero is True
+    assert Pow(zero_sum, -1).as_real_imag() == (nan, nan)
+    assert Pow(zero_sum, -2).as_real_imag() == (nan, nan)
+    # Non-zero base should still return (self, 0)
+    assert Pow(Integer(3), -1).as_real_imag() == (Rational(1, 3), S.Zero)
+    # Unknown zero-ness should keep current behavior
+    unknown_sum = Sum(1, (p, 8, 6))
+    assert Pow(unknown_sum, -1).as_real_imag() == (1/unknown_sum, S.Zero)
+    # Positive exponents should always return (self, 0) for real base
+    assert Pow(zero_sum, 2).as_real_imag() == (zero_sum**2, S.Zero)
