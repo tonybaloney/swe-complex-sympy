@@ -515,6 +515,9 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
 
     __repr__ = __str__
 
+    def _latex(self, printer):
+        return self.__str__().replace("**", "^")
+
     def __pow__(self, n):
         n = as_int(n)
         group = self.group

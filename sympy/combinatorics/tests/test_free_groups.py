@@ -1,5 +1,7 @@
 from sympy.combinatorics.free_groups import free_group, FreeGroup
 from sympy.core import Symbol
+from sympy.core.symbol import symbols
+from sympy.printing.latex import latex
 from sympy.testing.pytest import raises
 from sympy.core.numbers import oo
 
@@ -244,6 +246,15 @@ def test_FreeGroupElm_words():
 
     assert w.substituted_word(0, 7, y**-1) == y**-1*x*y**-4*x
     assert w.substituted_word(0, 7, y**2*x) == y**2*x**2*y**-4*x
+
+
+def test_FreeGroupElm_latex():
+    _, a, b = free_group(symbols("a b"))
+
+    assert latex(a) == "a"
+    assert latex(a*b**3*a) == "a*b^3*a"
+    assert latex(a**-2*b) == "a^-2*b"
+    assert latex(a.group.identity) == "<identity>"
 
 
 def test_FreeGroupElm_cyclic():
