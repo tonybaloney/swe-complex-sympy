@@ -404,6 +404,28 @@ def _normalize_expr(expr):
     expr = _normalize_applied_predicates(expr)
     return expr
 
+def _ask_recursive(proposition, assumptions=True):
+    """Evaluate *proposition* using only the recursive handler backend."""
+    proposition = sympify(proposition)
+    assumptions = sympify(assumptions)
+
+    if isinstance(proposition, Predicate) or proposition.kind is not BooleanKind:
+        raise TypeError("proposition must be a valid logical expression")
+
+    if isinstance(assumptions, Predicate) or assumptions.kind is not BooleanKind:
+        raise TypeError("assumptions must be a valid logical expression")
+
+    proposition = _normalize_expr(proposition)
+    assumptions = _normalize_expr(assumptions)
+
+    if isinstance(proposition, AppliedPredicate):
+        key, args = proposition.function, proposition.arguments
+    else:
+        key, args = Q.is_true, (proposition,)
+
+    return key(*args)._eval_ask(assumptions)
+
+
 def ask(proposition, assumptions=True, context=global_assumptions):
     """
     Function to evaluate the proposition with assumptions.
@@ -539,7 +561,7 @@ def ask(proposition, assumptions=True, context=global_assumptions):
         return res
 
     # direct resolution method, no logic
-    res = key(*args)._eval_ask(assumptions)
+    res = _ask_recursive(proposition, assumptions)
     if res is not None:
         return bool(res)
 

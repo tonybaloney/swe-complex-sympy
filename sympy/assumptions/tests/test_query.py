@@ -1,6 +1,7 @@
 from sympy.abc import t, w, x, y, z, n, k, m, p, i
 from sympy.assumptions import (ask, AssumptionsContext, Q, register_handler,
         remove_handler)
+from sympy.assumptions.ask import _ask_recursive
 from sympy.assumptions.assume import assuming, global_assumptions, Predicate
 from sympy.assumptions.cnf import CNF, Literal
 from sympy.assumptions.facts import (single_fact_lookup,
@@ -1788,6 +1789,14 @@ def test_zero():
 
     assert ask(Q.zero(Abs(x))) is None
     assert ask(Q.zero(Abs(x)), Q.zero(x)) is True
+
+
+def test_recursive_ask_uses_handler_backend_only():
+    query = Q.positive(x) | Q.negative(x) | Q.zero(x)
+    assumptions = Q.real(x)
+
+    assert _ask_recursive(query, assumptions) is None
+    assert ask(query, assumptions) is True
 
     assert ask(Q.integer(x), Q.zero(x)) is True
     assert ask(Q.even(x), Q.zero(x)) is True
