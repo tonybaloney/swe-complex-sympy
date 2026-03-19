@@ -1134,7 +1134,16 @@ class Pow(Expr):
             exp = self.exp
             re_e, im_e = self.base.as_real_imag(deep=deep)
             if not im_e:
-                return self, S.Zero
+                if exp >= 0 or self.base.is_nonzero:
+                    return self, S.Zero
+                if self.base.is_zero:
+                    return (S.NaN, S.NaN)
+                # Negative exponent with possibly-zero base: defer
+                # to re/im which handle ComplexInfinity correctly.
+                if hints.get('ignore') == self:
+                    return None
+                from sympy.functions.elementary.complexes import im, re
+                return (re(self), im(self))
             a, b = symbols('a b', cls=Dummy)
             if exp >= 0:
                 if re_e.is_Number and im_e.is_Number:

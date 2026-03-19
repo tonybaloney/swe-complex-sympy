@@ -1,5 +1,6 @@
+from sympy.concrete.summations import Sum
 from sympy.core.function import expand_complex
-from sympy.core.numbers import (I, Integer, Rational, pi)
+from sympy.core.numbers import (I, Integer, Rational, nan, pi)
 from sympy.core.power import Pow
 from sympy.core.singleton import S
 from sympy.core.symbol import (Symbol, symbols)
@@ -199,6 +200,19 @@ def test_real_imag():
     # issue 7106:
     assert ((1 + I)/(1 - I)).as_real_imag() == (0, 1)
     assert ((1 + 2*I)*(1 + 3*I)).as_real_imag() == (-5, 5)
+
+    # issue 28218: Pow.as_real_imag with negative exponent and possibly-zero base
+    assert Pow(0, -1).as_real_imag() == (nan, nan)
+    z = Symbol('z', zero=True)
+    assert Pow(z, -1).as_real_imag() == (nan, nan)
+    nz = Symbol('nz', nonzero=True, real=True)
+    assert Pow(nz, -1).as_real_imag() == (1/nz, 0)
+    p = Symbol('p')
+    s = Sum(1, (p, 8, 6))
+    # When is_nonzero is unknown, as_real_imag should not claim the result is
+    # purely real; it wraps in re/im instead.
+    ri = Pow(s, -1).as_real_imag()
+    assert ri == (re(1/s), im(1/s))
 
 
 def test_pow_issue_1724():
