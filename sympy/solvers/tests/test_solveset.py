@@ -2399,6 +2399,16 @@ def test_nonlinsolve_conditionset():
     assert nonlinsolve([f1, f2], [x, y]) == soln
 
 
+def test_nonlinsolve_sign():
+    # nonlinsolve should not crash when solveset returns an
+    # infinite set (e.g. Interval) for equations involving sign
+    x, y = symbols('x y')
+    result = nonlinsolve([sign(x) - 1, x*y - 4], [x, y])
+    # sign(x) = 1 => x > 0, x*y = 4 => x = 4/y
+    assert isinstance(result, FiniteSet)
+    assert len(result) > 0
+
+
 def test_substitution_basic():
     assert substitution([], [x, y]) == S.EmptySet
     assert substitution([], []) == S.EmptySet

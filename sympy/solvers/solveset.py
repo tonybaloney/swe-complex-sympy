@@ -1260,7 +1260,7 @@ def _solveset(f, symbol, domain, _check=False):
         a, h = f.as_independent(symbol)
         m, h = h.as_independent(symbol, as_Add=False)
         if m not in {S.ComplexInfinity, S.Zero, S.Infinity,
-                              S.NegativeInfinity}:
+                              S.NegativeInfinity} and isinstance(m, Expr):
             f = a/m + h  # XXX condition `m != 0` should be added to soln
 
     # assign the solvers to use
@@ -3616,6 +3616,19 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                             total_conditionst += 1
                         else:
                             soln = soln.base_set
+
+                    if soln is not S.EmptySet and not isinstance(
+                            soln, (FiniteSet, ImageSet, Union,
+                                   Complement, Intersection,
+                                   ConditionSet)):
+                        # Solution is an infinite set (e.g. Interval
+                        # from equations like sign(x) = 1) that
+                        # cannot be used as discrete substitution
+                        # values.  Store it as an intersection
+                        # constraint for the symbol.
+                        intersections[sym] = soln
+                        soln = S.EmptySet
+                        not_solvable = True
 
                     if soln is not S.EmptySet:
                         soln, soln_imageset = _extract_main_soln(
