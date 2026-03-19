@@ -1651,6 +1651,9 @@ class LatexPrinter(Printer):
 
     _print_RandomSymbol = _print_Symbol
 
+    def _print_FreeGroupElement(self, expr):
+        return self._deal_with_super_sub(str(expr))
+
     def _split_super_sub(self, name: str) -> tuple[str, list[str], list[str]]:
         if name is None or '{' in name:
             return (name, [], [])

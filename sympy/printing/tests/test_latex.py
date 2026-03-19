@@ -2,6 +2,7 @@ from sympy import MatAdd, MatMul, Array
 from sympy.algebras.quaternion import Quaternion
 from sympy.calculus.accumulationbounds import AccumBounds
 from sympy.combinatorics.permutations import Cycle, Permutation, AppliedPermutation
+from sympy.combinatorics.free_groups import free_group
 from sympy.concrete.products import Product
 from sympy.concrete.summations import Sum
 from sympy.core.containers import Tuple, Dict
@@ -104,6 +105,14 @@ class lowergamma(sym.lowergamma):
 
 x, y, z, t, w, a, b, c, s, p = symbols('x y z t w a b c s p')
 k, m, n = symbols('k m n', integer=True)
+
+
+def test_latex_free_group_element():
+    _, a, b = free_group("a, b")
+
+    assert latex(a) == r"a"
+    assert latex(a*b**3*a) == r"a b^{3} a"
+    assert latex(a**-1*b) == r"a^{-1} b"
 
 
 def test_printmethod():
