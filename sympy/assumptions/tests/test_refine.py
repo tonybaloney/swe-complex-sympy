@@ -305,3 +305,15 @@ def test_floor_ceiling():
 
     assert refine(floor(floor(x)+ floor(y))) == floor(x) + floor(y)
     assert refine(ceiling(ceiling(x) - ceiling(y))) == ceiling(x) - ceiling(y)
+
+
+def test_Heaviside():
+    from sympy.functions.special.delta_functions import Heaviside
+    assert refine(Heaviside(x), Q.positive(x)) == 1
+    assert refine(Heaviside(x), Q.negative(x)) == 0
+    assert refine(Heaviside(x), Q.zero(x)) == S.Half
+    assert refine(Heaviside(x, S.One), Q.zero(x)) == S.One
+    assert refine(Heaviside(x, S.One), Q.positive(x)) == 1
+    assert refine(Heaviside(x, S.One), Q.negative(x)) == 0
+    assert refine(Heaviside(x), Q.real(x)) == Heaviside(x)
+    assert refine(Heaviside(y - x), Q.positive(y - x)) == 1

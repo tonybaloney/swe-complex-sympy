@@ -557,6 +557,16 @@ class Heaviside(DefinedFunction):
         elif fuzzy_not(im(arg).is_zero):
             raise ValueError("Function defined only for Real Values. Complex part: %s  found in %s ." % (repr(im(arg)), repr(arg)) )
 
+    def _eval_refine(self, assumptions):
+        from sympy.assumptions import ask, Q
+        arg = self.args[0]
+        if ask(Q.extended_positive(arg), assumptions):
+            return S.One
+        if ask(Q.extended_negative(arg), assumptions):
+            return S.Zero
+        if ask(Q.zero(arg), assumptions):
+            return self.args[1]
+
     def _eval_rewrite_as_Piecewise(self, arg, H0=None, **kwargs):
         """
         Represents Heaviside in a Piecewise form.
