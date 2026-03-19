@@ -1725,6 +1725,17 @@ def test_latex_Lambda():
     assert latex(Lambda((x, y), x + 1)) == r"\left( \left( x, \  y\right) \mapsto x + 1 \right)"
     assert latex(Lambda(x, x)) == r"\left( x \mapsto x \right)"
 
+def test_latex_FreeGroupElement():
+    from sympy.combinatorics import free_group
+    F, x, y = free_group("x, y")
+    assert latex(F.identity) == r"\epsilon"
+    assert latex(x) == "x"
+    assert latex(x**2) == "{x}^{2}"
+    assert latex(x**-1) == "{x}^{-1}"
+    assert latex(x*y**3*x) == "x {y}^{3} x"
+    assert latex(x**-2*y*x**2) == "{x}^{-2} y {x}^{2}"
+
+
 def test_latex_PolyElement():
     Ruv, u, v = ring("u,v", ZZ)
     Rxyz, x, y, z = ring("x,y,z", Ruv)

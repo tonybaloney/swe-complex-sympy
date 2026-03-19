@@ -2543,6 +2543,13 @@ class LatexPrinter(Printer):
     def _print_Ordinal(self, expr):
         return " + ".join([self._print(arg) for arg in expr.args])
 
+    def _print_FreeGroupElement(self, expr):
+        if expr.is_identity:
+            return r"\epsilon"
+        return " ".join(self._print(s) if e == 1
+                        else "{%s}^{%s}" % (self._print(s), self._print(e))
+                        for s, e in expr.array_form)
+
     def _print_PolyElement(self, poly):
         mul_symbol = self._settings['mul_symbol_latex']
         return poly.str(self, PRECEDENCE, "{%s}^{%d}", mul_symbol)
