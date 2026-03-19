@@ -1362,7 +1362,7 @@ def _solveset(f, symbol, domain, _check=False):
                                                 t_results.append(solver(fac, symbol))
                                         t_result = Union(*t_results)
                             result += t_result
-                else:
+                elif not equation.has(Set):
                     result += solver(equation, symbol)
 
         elif rhs_s is not S.EmptySet:
