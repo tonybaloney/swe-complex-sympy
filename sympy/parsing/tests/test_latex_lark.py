@@ -720,6 +720,12 @@ def test_fraction_expressions():
         assert parse_latex_lark(latex_str) == sympy_expr, latex_str
 
 
+def test_grouped_bracket_expressions():
+    with evaluate(False):
+        assert parse_latex_lark(r"[x+y]z") == (x + y)*z
+        assert parse_latex_lark(r"\{x+y\}z") == (x + y)*z
+
+
 def test_relation_expressions():
     for latex_str, sympy_expr in RELATION_EXPRESSION_PAIRS:
         with evaluate(False):
