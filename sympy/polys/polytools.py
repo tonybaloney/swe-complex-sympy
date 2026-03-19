@@ -4939,6 +4939,14 @@ def degree(f, gen=0):
         isNum = f.is_Number
         if not isNum:
             if gen_is_Num:
+                if not f.free_symbols or not f.is_polynomial():
+                    raise TypeError(filldedent('''
+                     A symbolic generator of interest is required
+                     for a non-polynomial or numeric expression
+                     like func = %s, e.g. degree(func,
+                     gen=<generator>) instead of degree(func,
+                     gen=%s).
+                    ''' % (f, gen)))
                 p, _ = poly_from_expr(f)
             else:
                 p, _ = poly_from_expr(f, gen)
