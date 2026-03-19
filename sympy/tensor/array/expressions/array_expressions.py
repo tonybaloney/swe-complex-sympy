@@ -214,6 +214,10 @@ class _CodegenArrayAbstract(Expr):
 
     is_Atom = True
 
+    def _eval_is_commutative(self):
+        if self.shape == ():
+            return True
+
     @property
     def subranks(self):
         """
@@ -1806,6 +1810,10 @@ class _EditArrayContraction:
         for i in scalars:
             self.args_with_ind.remove(i)
         scalar = Mul.fromiter([i.element for i in scalars])
+        scalar = scalar.replace(
+            lambda x: isinstance(x, ArrayElementwiseApplyFunc) and x.shape == (),
+            lambda x: x.function(x.expr)
+        )
         if len(self.args_with_ind) == 0:
             self.args_with_ind.append(_ArgE(scalar))
         else:

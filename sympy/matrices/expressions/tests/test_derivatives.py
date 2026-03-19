@@ -140,6 +140,12 @@ def test_matrix_derivative_of_determinant():
     expr = Determinant(X**5)
     assert expr.diff(X) == 5*Determinant(X**5)*X.inv().T
 
+    # Determinant in non-matrix expressions (issue #28840):
+    dX = Determinant(X)
+    assert (k*dX).diff(X) == k*Determinant(X)*X.T.inv()
+    assert (1/dX).diff(X) == -X.T.inv()/Determinant(X)
+    assert (dX**(-2)).diff(X) == -2*X.T.inv()/Determinant(X)**2
+
 
 def test_issue_28708():
     # This is a variant of cookbook example 58 with null exponent:
