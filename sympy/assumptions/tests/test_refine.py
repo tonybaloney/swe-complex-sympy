@@ -14,6 +14,7 @@ from sympy.core.relational import Eq, Ne
 from sympy.functions.elementary.piecewise import Piecewise
 from sympy.matrices.expressions.matexpr import MatrixSymbol
 from sympy.functions.elementary.integers import floor, ceiling
+from sympy.functions.special.delta_functions import Heaviside
 
 
 def test_Abs():
@@ -108,6 +109,14 @@ def test_Piecewise():
         == 3
     assert refine(Piecewise((1, Ne(x, 0)), (3, True)), (Ne(y, 0)))\
         == Piecewise((1, Ne(x, 0)), (3, True))
+
+
+def test_Heaviside():
+    assert refine(Heaviside(x), Q.positive(x)) == 1
+    assert refine(Heaviside(x), Q.negative(x)) == 0
+    assert refine(Heaviside(x), Q.zero(x)) == S.Half
+    assert refine(Heaviside(x, 1), Q.zero(x)) == 1
+    assert refine(Heaviside(x), Q.real(x)) == Heaviside(x)
 
 
 def test_atan2():

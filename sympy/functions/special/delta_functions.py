@@ -1,4 +1,5 @@
 from __future__ import annotations
+from sympy.assumptions import ask, Q
 from sympy.core import S, diff
 from sympy.core.function import DefinedFunction, ArgumentIndexError
 from sympy.core.logic import fuzzy_not
@@ -556,6 +557,15 @@ class Heaviside(DefinedFunction):
             return S.NaN
         elif fuzzy_not(im(arg).is_zero):
             raise ValueError("Function defined only for Real Values. Complex part: %s  found in %s ." % (repr(im(arg)), repr(arg)) )
+
+    def _eval_refine(self, assumptions):
+        arg, H0 = self.args
+        if ask(Q.positive(arg), assumptions):
+            return S.One
+        if ask(Q.negative(arg), assumptions):
+            return S.Zero
+        if ask(Q.zero(arg), assumptions):
+            return H0
 
     def _eval_rewrite_as_Piecewise(self, arg, H0=None, **kwargs):
         """
