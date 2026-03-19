@@ -404,6 +404,47 @@ def _normalize_expr(expr):
     expr = _normalize_applied_predicates(expr)
     return expr
 
+
+def _ask_recursive(proposition, assumptions=True, context=global_assumptions):
+    """
+    Evaluate the proposition using only the handler (recursive) system.
+
+    This is like :func:`ask` but does not call ``satask`` or ``lra_satask``.
+    It is intended to be used internally by the assumption handlers in
+    ``sympy.assumptions.handlers`` to avoid triggering SAT solving at each
+    level of recursion. See :func:`ask` for parameter descriptions.
+    """
+    proposition = sympify(proposition)
+    assumptions = sympify(assumptions)
+
+    proposition = _normalize_expr(proposition)
+    assumptions = _normalize_expr(assumptions)
+
+    if isinstance(proposition, AppliedPredicate):
+        key, args = proposition.function, proposition.arguments
+    else:
+        key, args = Q.is_true, (proposition,)
+
+    # convert local and global assumptions to CNF
+    assump_cnf = CNF.from_prop(assumptions)
+    assump_cnf.extend(context)
+
+    # extract the relevant facts from assumptions with respect to args
+    local_facts = _extract_all_facts(assump_cnf, args)
+
+    # quick computation for single fact
+    res = _ask_single_fact(key, local_facts)
+    if res is not None:
+        return res
+
+    # direct resolution method, no logic
+    res = key(*args)._eval_ask(assumptions)
+    if res is not None:
+        return bool(res)
+
+    return None
+
+
 def ask(proposition, assumptions=True, context=global_assumptions):
     """
     Function to evaluate the proposition with assumptions.
@@ -610,31 +651,28 @@ def _ask_single_fact(key, local_facts):
     if local_facts.clauses:
 
         known_facts_dict = get_known_facts_dict()
-
-        if len(local_facts.clauses) == 1:
-            cl, = local_facts.clauses
-            if len(cl) == 1:
-                f, = cl
-                prop_facts = known_facts_dict.get(key, None)
-                prop_req = prop_facts[0] if prop_facts is not None else set()
-                if f.is_Not and f.arg in prop_req:
-                    # the prerequisite of proposition is rejected
-                    return False
+        prop_facts = known_facts_dict.get(key, None)
+        prop_req = prop_facts[0] if prop_facts is not None else set()
 
         for clause in local_facts.clauses:
             if len(clause) == 1:
                 f, = clause
-                prop_facts = known_facts_dict.get(f.arg, None) if not f.is_Not else None
-                if prop_facts is None:
-                    continue
+                if f.is_Not:
+                    if f.arg in prop_req:
+                        # the prerequisite of proposition is rejected
+                        return False
+                else:
+                    f_facts = known_facts_dict.get(f.arg, None)
+                    if f_facts is None:
+                        continue
 
-                prop_req, prop_rej = prop_facts
-                if key in prop_req:
-                    # assumption implies the proposition
-                    return True
-                elif key in prop_rej:
-                    # proposition rejects the assumption
-                    return False
+                    f_req, f_rej = f_facts
+                    if key in f_req:
+                        # assumption implies the proposition
+                        return True
+                    elif key in f_rej:
+                        # proposition rejects the assumption
+                        return False
 
     return None
 
