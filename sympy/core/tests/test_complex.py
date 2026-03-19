@@ -200,6 +200,17 @@ def test_real_imag():
     assert ((1 + I)/(1 - I)).as_real_imag() == (0, 1)
     assert ((1 + 2*I)*(1 + 3*I)).as_real_imag() == (-5, 5)
 
+    # issue 28956: Pow.as_real_imag should return (nan, nan) when base
+    # is zero and exponent is negative, consistent with zoo.as_real_imag()
+    from sympy.core.numbers import nan
+    z = Symbol('z', zero=True)
+    assert Pow(z, -1).as_real_imag() == (nan, nan)
+    assert Pow(z, -2).as_real_imag() == (nan, nan)
+    # nonzero base with negative exponent should still return (self, 0)
+    nz = Symbol('nz', real=True, nonzero=True)
+    assert Pow(nz, -1).as_real_imag() == (1/nz, 0)
+    assert Pow(nz, -2).as_real_imag() == (nz**(-2), 0)
+
 
 def test_pow_issue_1724():
     e = ((S.NegativeOne)**(S.One/3))
