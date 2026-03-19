@@ -1863,6 +1863,9 @@ def test_nonlinsolve_basic():
     assert nonlinsolve([0], [x, y, z]) == FiniteSet((x, y, z))
     assert nonlinsolve([Eq(1, x + y), Eq(1, -x + y - 1), Eq(1, -x + y - 1)], x, y) == FiniteSet(
         (-S.Half, 3*S.Half))
+    # equations involving sign should not crash (issue #28985)
+    result = nonlinsolve([sign(x) - 1, x*y - 4], [x, y])
+    assert isinstance(result, FiniteSet)
 
 
 def test_nonlinsolve_abs():

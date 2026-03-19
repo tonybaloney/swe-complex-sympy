@@ -3617,6 +3617,15 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                         else:
                             soln = soln.base_set
 
+                    if isinstance(soln, Interval):
+                        # Continuous sets (e.g. from equations like
+                        # sign(x) = 1) cannot be used as scalar
+                        # substitution values; store as intersection.
+                        intersections[sym] = soln
+                        soln = S.EmptySet
+                        not_solvable = True
+                        total_conditionst += 1
+
                     if soln is not S.EmptySet:
                         soln, soln_imageset = _extract_main_soln(
                             sym, soln, soln_imageset)
