@@ -3205,3 +3205,14 @@ def test_latex_disable_split_super_sub():
     assert latex(Symbol('u^a_b')) == 'u^{a}_{b}'
     assert latex(Symbol('u^a_b'), disable_split_super_sub=False) == 'u^{a}_{b}'
     assert latex(Symbol('u^a_b'), disable_split_super_sub=True) == 'u\\^a\\_b'
+
+
+def test_latex_FreeGroupElement():
+    from sympy.combinatorics import free_group
+    F, x, y = free_group("x, y")
+    assert latex(x) == 'x'
+    assert latex(x**2) == 'x^{2}'
+    assert latex(x**-1) == 'x^{-1}'
+    assert latex(x*y**3*x) == 'x y^{3} x'
+    assert latex(x**-2*y*x**2) == 'x^{-2} y x^{2}'
+    assert latex(x*x**-1) == r'\epsilon'

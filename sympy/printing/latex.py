@@ -454,6 +454,19 @@ class LatexPrinter(Printer):
         return r"\begin{pmatrix} %s \end{pmatrix}" % mat
 
 
+    def _print_FreeGroupElement(self, expr):
+        if expr.is_identity:
+            return r"\epsilon"
+
+        terms = []
+        for symbol, exp in expr.array_form:
+            sym = self._print(symbol)
+            if exp == 1:
+                terms.append(sym)
+            else:
+                terms.append("%s^{%d}" % (sym, exp))
+        return " ".join(terms)
+
     def _print_AppliedPermutation(self, expr):
         perm, var = expr.args
         return r"\sigma_{%s}(%s)" % (self._print(perm), self._print(var))
