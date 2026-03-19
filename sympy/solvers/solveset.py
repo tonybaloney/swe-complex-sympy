@@ -230,6 +230,7 @@ def _invert_real(f, g_ys, symbol):
     if hasattr(f, 'inverse') and f.inverse() is not None and not isinstance(f, (
             TrigonometricFunction,
             HyperbolicFunction,
+            sign,
             )):
         if len(f.args) > 1:
             raise ValueError("Only functions with one argument are supported.")
@@ -250,7 +251,7 @@ def _invert_real(f, g_ys, symbol):
         # f = g*h
         g, h = f.as_independent(symbol)
 
-        if g is not S.One:
+        if g.is_number and g is not S.One:
             return _invert_real(h, imageset(Lambda(n, n/g), g_ys), symbol)
 
     if f.is_Pow:
@@ -1259,8 +1260,8 @@ def _solveset(f, symbol, domain, _check=False):
     elif f.is_Add:
         a, h = f.as_independent(symbol)
         m, h = h.as_independent(symbol, as_Add=False)
-        if m not in {S.ComplexInfinity, S.Zero, S.Infinity,
-                              S.NegativeInfinity}:
+        if m.is_number and m not in {S.ComplexInfinity, S.Zero, S.Infinity,
+                                     S.NegativeInfinity}:
             f = a/m + h  # XXX condition `m != 0` should be added to soln
 
     # assign the solvers to use
@@ -3627,6 +3628,8 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                         sol, soln_imageset = _extract_main_soln(
                             sym, sol, soln_imageset)
                         sol = set(sol).pop()  # XXX what if there are more solutions?
+                        if isinstance(sol, Set):
+                            continue
                         free = sol.free_symbols
                         if got_symbol and any(
                             ss in free for ss in got_symbol
