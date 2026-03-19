@@ -7,6 +7,7 @@ from sympy.core.function import expand_multinomial
 from sympy.functions.elementary.miscellaneous import sqrt, cbrt
 from sympy.functions.elementary.exponential import exp, log
 from sympy.functions.special.error_functions import erf
+from sympy.functions.special.summations import Sum
 from sympy.functions.elementary.trigonometric import (
     sin, cos, tan, sec, csc, atan)
 from sympy.functions.elementary.hyperbolic import cosh, sinh, tanh
@@ -274,6 +275,11 @@ def test_zero():
     assert 0 ** -oo is zoo
     assert power(0, -oo) is zoo
     assert Float(0)**-oo is zoo
+
+def test_pow_as_real_imag_zero_negative_exponent():
+    p = Symbol('p')
+    assert Pow(0, -1, evaluate=False).as_real_imag() == (nan, nan)
+    assert Pow(Sum(1, (p, 8, 6)), -1, evaluate=False).as_real_imag() == (nan, nan)
 
 def test_pow_as_base_exp():
     assert (S.Infinity**(2 - x)).as_base_exp() == (S.Infinity, 2 - x)
