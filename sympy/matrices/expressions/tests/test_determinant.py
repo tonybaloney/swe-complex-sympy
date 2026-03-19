@@ -1,4 +1,5 @@
 from sympy.core import S, symbols
+from sympy.abc import k
 from sympy.matrices import eye, ones, Matrix, ShapeError
 from sympy.matrices.expressions import (
     Identity, MatrixExpr, MatrixSymbol, Determinant,
@@ -52,6 +53,14 @@ def test_commutative():
     assert det_a.is_commutative
     assert det_b.is_commutative
     assert det_a * det_b == det_b * det_a
+
+
+def test_matrix_derivative_in_scalar_expressions():
+    X = MatrixSymbol('X', 3, 3)
+    dX = Determinant(X)
+
+    assert (k*dX).diff(X) == k*dX*X.T**(-1)
+    assert (1/dX).diff(X) == -X.T**(-1)/dX
 
 
 def test_permanent():

@@ -543,8 +543,10 @@ def _matrix_derivative(expr, x, old_algorithm=False):
 
     array_expr = convert_matrix_to_array(expr)
     diff_array_expr = array_derive(array_expr, x)
-    diff_matrix_expr = convert_array_to_matrix(diff_array_expr)
-    return diff_matrix_expr
+    try:
+        return convert_array_to_matrix(diff_array_expr)
+    except NotImplementedError:
+        return _matrix_derivative_old_algorithm(expr, x)
 
 
 def _matrix_derivative_old_algorithm(expr, x):
