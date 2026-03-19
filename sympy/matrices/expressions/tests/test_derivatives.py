@@ -140,6 +140,9 @@ def test_matrix_derivative_of_determinant():
     expr = Determinant(X**5)
     assert expr.diff(X) == 5*Determinant(X**5)*X.inv().T
 
+    expr = k*Determinant(X)
+    assert expr.diff(X) == k*Determinant(X)*X.T.inv()
+
 
 def test_issue_28708():
     # This is a variant of cookbook example 58 with null exponent:
@@ -148,6 +151,11 @@ def test_issue_28708():
 
     expr = Determinant((X**j).subs(j, -1))
     assert expr.diff(X) == - X.T.inv()/Determinant(X)
+
+
+def test_issue_matrix_derivative_of_reciprocal_determinant():
+    expr = 1/Determinant(X)
+    assert expr.diff(X) == -X.T.inv()/Determinant(X)
 
 
 def test_matrix_derivative_with_inverse():

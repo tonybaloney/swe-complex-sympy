@@ -51,7 +51,10 @@ class ArrayDerivative(Derivative):
     @staticmethod
     def _call_derive_scalar_by_matexpr(expr: Expr, v: MatrixExpr) -> Expr:
         if expr.has(v):
-            return _matrix_derivative(expr, v)
+            try:
+                return _matrix_derivative(expr, v)
+            except NotImplementedError:
+                return _matrix_derivative(expr, v, old_algorithm=True)
         else:
             return ZeroMatrix(*v.shape)
 
