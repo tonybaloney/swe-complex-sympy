@@ -4932,32 +4932,28 @@ def degree(f, gen=0):
 
     f = sympify(f, strict=True)
     gen_is_Num = sympify(gen, strict=True).is_Number
-    if f.is_Poly:
-        p = f
-        isNum = p.as_expr().is_Number
-    else:
-        isNum = f.is_Number
-        if not isNum:
-            if gen_is_Num:
-                p, _ = poly_from_expr(f)
-            else:
-                p, _ = poly_from_expr(f, gen)
+    p = f if f.is_Poly else None
+    isNum = (p.as_expr() if p is not None else f).is_Number
 
     if isNum:
         return S.Zero if f else S.NegativeInfinity
 
-    if not gen_is_Num:
+    if p is None:
+        p, _ = poly_from_expr(f) if gen_is_Num else poly_from_expr(f, gen)
+
+    if gen_is_Num:
+        if not f.is_Poly and (len(p.gens) > 1 or not f.is_polynomial()):
+            raise TypeError(filldedent('''
+             A symbolic generator of interest is required for a multivariate
+             expression like func = %s, e.g. degree(func, gen = %s) instead of
+             degree(func, gen = %s).
+            ''' % (f, next(ordered(p.gens)), gen)))
+    else:
         if f.is_Poly and gen not in p.gens:
             # try recast without explicit gens
             p, _ = poly_from_expr(f.as_expr())
         if gen not in p.gens:
             return S.Zero
-    elif not f.is_Poly and len(f.free_symbols) > 1:
-        raise TypeError(filldedent('''
-         A symbolic generator of interest is required for a multivariate
-         expression like func = %s, e.g. degree(func, gen = %s) instead of
-         degree(func, gen = %s).
-        ''' % (f, next(ordered(f.free_symbols)), gen)))
     result = p.degree(gen)
     return Integer(result) if isinstance(result, int) else S.NegativeInfinity
 
