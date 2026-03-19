@@ -126,6 +126,9 @@ class TransformToSymPyExpr(Transformer):
     def group_curly_parentheses(self, tokens):
         return tokens[1]
 
+    def group_curly_literal_parentheses(self, tokens):
+        return tokens[1]
+
     def eq(self, tokens):
         return sympy.Eq(tokens[0], tokens[2])
 
