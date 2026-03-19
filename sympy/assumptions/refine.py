@@ -520,6 +520,37 @@ def refine_floor_ceiling(expr, assumptions):
     return expr
 
 
+def refine_Heaviside(expr, assumptions):
+    """
+    Handler for the Heaviside function.
+
+    Examples
+    ========
+
+    >>> from sympy import Heaviside, Symbol, S
+    >>> from sympy.assumptions.refine import refine
+    >>> from sympy.assumptions.ask import Q
+    >>> x = Symbol('x')
+    >>> refine(Heaviside(x), Q.positive(x))
+    1
+    >>> refine(Heaviside(x), Q.negative(x))
+    0
+    >>> refine(Heaviside(x), Q.zero(x))
+    1/2
+    >>> refine(Heaviside(x, 1), Q.zero(x))
+    1
+    """
+    arg = expr.args[0]
+    H0 = expr.args[1]
+    if ask(Q.positive(arg), assumptions):
+        return S.One
+    if ask(Q.negative(arg), assumptions):
+        return S.Zero
+    if ask(Q.zero(arg), assumptions):
+        return H0
+    return expr
+
+
 handlers_dict: dict[str, Callable[[Basic, Boolean | bool], Expr]] = {
     'Abs': refine_abs,
     'Pow': refine_Pow,
@@ -533,4 +564,5 @@ handlers_dict: dict[str, Callable[[Basic, Boolean | bool], Expr]] = {
     'sin': refine_sin_cos,
     'floor': refine_floor_ceiling,
     'ceiling' : refine_floor_ceiling,
+    'Heaviside': refine_Heaviside,
 }
