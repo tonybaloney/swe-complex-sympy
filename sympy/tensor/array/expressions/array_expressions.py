@@ -1805,7 +1805,17 @@ class _EditArrayContraction:
                 scalars.append(arg_with_ind)
         for i in scalars:
             self.args_with_ind.remove(i)
-        scalar = Mul.fromiter([i.element for i in scalars])
+        # Evaluate rank-0 ArrayElementwiseApplyFunc wrapping plain scalar
+        # expressions (e.g. Determinant) so the resulting Mul is commutative.
+        scalar_elements = []
+        for s in scalars:
+            elem = s.element
+            if (isinstance(elem, ArrayElementwiseApplyFunc)
+                    and elem.shape == ()
+                    and not isinstance(elem.expr, _CodegenArrayAbstract)):
+                elem = elem.function(elem.expr)
+            scalar_elements.append(elem)
+        scalar = Mul.fromiter(scalar_elements)
         if len(self.args_with_ind) == 0:
             self.args_with_ind.append(_ArgE(scalar))
         else:

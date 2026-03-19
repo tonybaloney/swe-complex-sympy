@@ -746,8 +746,14 @@ def _a2m_tensor_product(*args):
     if scalar != 1:
         if isinstance(arrays[0], _CodegenArrayAbstract):
             arrays = [scalar] + arrays
-        else:
+        elif scalar.is_commutative is not False:
             arrays[0] *= scalar
+        else:
+            # scalar may contain unevaluated _CodegenArrayAbstract factors
+            # (e.g. ArrayElementwiseApplyFunc) whose is_commutative is None,
+            # making the Mul appear non-commutative.  Keep it as a separate
+            # tensor-product factor so MatMul is not attempted.
+            arrays = [scalar] + arrays
     return _array_tensor_product(*arrays)
 
 
