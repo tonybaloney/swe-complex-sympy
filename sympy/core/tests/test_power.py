@@ -668,3 +668,34 @@ def test_issue_25165():
     e1 = (1/sqrt(( - x + 1)**2 + (x - 0.23)**4)).series(x, 0, 2)
     e2 = 0.998603724830355 + 1.02004923189934*x + O(x**2)
     assert all_close(e1, e2)
+
+
+def test_as_real_imag_negative_exp_zero_base():
+    """Test Pow.as_real_imag with negative exponents and zero base.
+
+    See https://github.com/sympy/sympy/issues/28956
+    """
+    # Pow(0, -1) evaluates to zoo; as_real_imag should be (nan, nan)
+    assert Pow(0, -1).as_real_imag() == (nan, nan)
+
+    # Unevaluated Pow(0, -1) should also give (nan, nan)
+    assert Pow(S.Zero, -1, evaluate=False).as_real_imag() == (nan, nan)
+    assert Pow(S.Zero, -2, evaluate=False).as_real_imag() == (nan, nan)
+
+    # Symbol known to be zero
+    z = Symbol('z', zero=True)
+    assert Pow(z, -1).as_real_imag() == (nan, nan)
+    assert Pow(z, -2).as_real_imag() == (nan, nan)
+
+    # Nonzero real base with negative exponent should still be (self, 0)
+    y = Symbol('y', real=True, nonzero=True)
+    assert Pow(y, -1).as_real_imag() == (1/y, S.Zero)
+    assert Pow(y, -2).as_real_imag() == (y**(-2), S.Zero)
+
+    # Positive base with negative exponent
+    p = Symbol('p', positive=True)
+    assert Pow(p, -1).as_real_imag() == (1/p, S.Zero)
+
+    # Non-negative exponent with zero base is fine
+    assert Pow(z, 2).as_real_imag() == (z**2, S.Zero)
+    assert Pow(z, 0).as_real_imag() == (S.One, S.Zero)

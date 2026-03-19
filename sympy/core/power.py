@@ -1134,6 +1134,10 @@ class Pow(Expr):
             exp = self.exp
             re_e, im_e = self.base.as_real_imag(deep=deep)
             if not im_e:
+                if exp >= 0 or self.base.is_nonzero:
+                    return self, S.Zero
+                if self.base.is_zero:
+                    return (S.NaN, S.NaN)
                 return self, S.Zero
             a, b = symbols('a b', cls=Dummy)
             if exp >= 0:
